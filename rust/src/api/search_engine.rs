@@ -40,7 +40,7 @@ impl SearchEngine {
     pub fn new(path: &str) -> Self {
         debug!("new path={}", path,);
         let mut schema_builder = Schema::builder();
-        let text = schema_builder.add_text_field("text", TEXT | STORED | FAST);
+        let text = schema_builder.add_text_field("text", TEXT | FAST);
  
         let reference = schema_builder.add_text_field("reference",  STORED );
         let title = schema_builder.add_text_field(
@@ -179,9 +179,9 @@ impl SearchEngine {
         let file_path_field = schema.get_field("filePath")?;
 
         // Use the appropriate text field for snippet generation
-        let snippet_text_field =text_field ;
-        let mut snippet_generator = SnippetGenerator::create(&searcher, &*query, snippet_text_field)?;
-        snippet_generator.set_max_num_chars(800);
+        // let snippet_text_field =text_field ;
+        // let mut snippet_generator = SnippetGenerator::create(&searcher, &*query, snippet_text_field)?;
+        // snippet_generator.set_max_num_chars(800);
 
         let top_docs: Vec<DocAddress> = match order {
             ResultsOrder::Catalogue => {
@@ -218,16 +218,15 @@ impl SearchEngine {
                         .unwrap_or_default()
                         .to_string();
                     
-                    let text = retrieved_doc
-                        .get_first(text_field)
-                        .and_then(|v| v.as_str())
-                        .unwrap_or_default()
-                        .to_string();
+                    // let text = retrieved_doc
+                    //     .get_first(text_field)
+                    //     .and_then(|v| v.as_str())
+                    //     .unwrap_or_default()
+                    //     .to_string();
                     
-               
                     
-                    let mut snippet = snippet_generator.snippet(&text);
-                    snippet.set_snippet_prefix_postfix("<font color=red>", "</font>");
+                    // let mut snippet = snippet_generator.snippet(&text);
+                    // snippet.set_snippet_prefix_postfix("<font color=red>", "</font>");
                     
                     let id = retrieved_doc
                         .get_first(id_field)
@@ -247,17 +246,17 @@ impl SearchEngine {
                         .unwrap_or_default()
                         .to_string();
                     
-                    let snippet_text = snippet.to_html();
-                    let result_text = if snippet_text.is_empty() {
-                        text
-                    } else {
-                        snippet_text
-                    };
+                    // let snippet_text = snippet.to_html();
+                    // let result_text = if snippet_text.is_empty() {
+                    //     text
+                    // } else {
+                    //     snippet_text
+                    // };
 
                     let result = SearchResult {
                         title,
                         reference,
-                        text: result_text,
+                        text: "".to_string(),
                         id,
                         segment,
                         is_pdf,
