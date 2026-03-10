@@ -15,7 +15,6 @@ use tantivy::tokenizer::{SimpleTokenizer, TextAnalyzer, RemoveLongFilter, LowerC
 use tantivy::{
     doc, snippet, tokenizer, DocAddress, IndexReader, IndexWriter, Order, ReloadPolicy, Score, Searcher
 };
-use tantivy::snippet::SnippetGenerator;
 use tantivy::{schema::*, Directory};
 
 #[derive(Clone)]
@@ -178,11 +177,6 @@ impl SearchEngine {
         let is_pdf_field = schema.get_field("isPdf")?;
         let file_path_field = schema.get_field("filePath")?;
 
-        // Use the appropriate text field for snippet generation
-        // let snippet_text_field =text_field ;
-        // let mut snippet_generator = SnippetGenerator::create(&searcher, &*query, snippet_text_field)?;
-        // snippet_generator.set_max_num_chars(800);
-
         let top_docs: Vec<DocAddress> = match order {
             ResultsOrder::Catalogue => {
                 // sort by id (ascending)
@@ -218,16 +212,6 @@ impl SearchEngine {
                         .unwrap_or_default()
                         .to_string();
                     
-                    // let text = retrieved_doc
-                    //     .get_first(text_field)
-                    //     .and_then(|v| v.as_str())
-                    //     .unwrap_or_default()
-                    //     .to_string();
-                    
-                    
-                    // let mut snippet = snippet_generator.snippet(&text);
-                    // snippet.set_snippet_prefix_postfix("<font color=red>", "</font>");
-                    
                     let id = retrieved_doc
                         .get_first(id_field)
                         .and_then(|v| v.as_u64())
@@ -245,14 +229,7 @@ impl SearchEngine {
                         .and_then(|v| v.as_str())
                         .unwrap_or_default()
                         .to_string();
-                    
-                    // let snippet_text = snippet.to_html();
-                    // let result_text = if snippet_text.is_empty() {
-                    //     text
-                    // } else {
-                    //     snippet_text
-                    // };
-
+                        
                     let result = SearchResult {
                         title,
                         reference,
